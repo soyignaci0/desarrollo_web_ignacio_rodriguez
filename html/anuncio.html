@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Formulario de Adopción</title>
+    <link rel="stylesheet" type="text/css" href="../css/anuncio.css">
+</head>
+
+<body>
+<h1>Formulario de Adopción</h1>
+<form id="adopcion-form">
+
+    <!-- Sección 1: Información lugar de entrega -->
+    <fieldset>
+        <legend>Información Lugar de Entrega</legend>
+
+        <label for="region">Región*</label>
+        <select id="region" required>
+            <option value="">Seleccione región</option>
+        </select>
+
+        <label for="comuna">Comuna*</label>
+        <select id="comuna" disabled required>
+            <option value="">Seleccione comuna</option>
+        </select>
+
+        <label for="sector">Sector (opcional)</label>
+        <input type="text" id="sector" maxlength="100">
+
+        <label for="fecha-nacimiento">Fecha de nacimiento*</label>
+        <input type="date" id="fecha-nacimiento" name="fecha-nacimiento" required>
+    </fieldset>
+
+    <!-- Sección 2: Contacto -->
+    <fieldset>
+        <legend>Contacto</legend>
+
+        <label for="nombre">Nombre*</label>
+        <input type="text" id="nombre" minlength="3" maxlength="200" required>
+
+        <label for="email">Correo electrónico*</label>
+        <input type="email" id="email" name="email" maxlength="100" required>
+
+        <label for="telefono">Teléfono (opcional)</label>
+        <input type="tel" id="telefono" pattern="(\+56)?[0-9]{9}" placeholder="+569XXXXXXXX">
+
+        <label for="contacto">Contactar por</label>
+        <select id="contacto">
+            <option value="">--Selecciona una opción --</option>
+            <option value="wsp">WhatsApp</option>
+            <option value="tlg">Telegram</option>
+            <option value="insta">Instagram</option>
+            <option value="tiktok">Tiktok</option>
+            <option value="otro">Otro</option>
+        </select>
+        <input type="text" id="dato-contacto" placeholder="Escribe tu contacto" minlength="4" maxlength="50" style="display:none;">
+    </fieldset>
+
+    <!-- Sección 3: Información mascota en adopción -->
+    <fieldset>
+        <legend>Información Mascota(s) en Adopción</legend>
+
+        <label>Tipo de mascota*</label><br>
+        <input type="radio" id="gato" name="tipo-mascota" value="Gato" required>
+        <label for="gato" class="inline">Gato</label>
+
+        <input type="radio" id="perro" name="tipo-mascota" value="Perro">
+        <label for="perro" class="inline">Perro</label>
+
+        <label for="cantidad">Cantidad de mascotas dadas en adopción*</label>
+        <input type="number" id="cantidad" name="cantidad" min="1" required>
+
+        <label for="edad">Edad*</label>
+        <input type="number" id="edad" name="edad" min="1" required>
+
+        <label for="unidad">Unidad de medida de la edad</label>
+        <select id="unidad" required>
+            <option value="">--Selecciona una opción --</option>
+            <option value="meses">Meses</option>
+            <option value="años">Años</option>
+        </select>
+
+        <label for="fecha-entrega">Fecha disponible para la entrega*</label>
+        <input type="datetime-local" id="fecha-entrega" required>
+
+        <label for="descripcion">Descripción</label><br>
+        <textarea id="descripcion" cols="50" rows="10"></textarea>
+
+        <!-- ====== FOTOS  ====== -->
+        <label for="fotos">Fotos de la mascota* <small>(máximo 5)</small></label>
+
+        <!-- contenedor que usa el JS -->
+        <div id="fotos-container">
+            <input type="file" id="fotos" name="fotos[]" accept="image/*" required>
+        </div>
+
+        <button type="button" id="add-foto">Agregar otra foto</button>
+        <!-- ===================================== -->
+    </fieldset>
+
+    <!-- botón de envío con el texto que pide la pauta -->
+    <button type="submit" id="enviar">Agregar este aviso de adopción</button>
+
+</form>
+
+<script src="../js/region_comuna.js"></script>
+<script src="../js/anuncio.js"></script>
+</body>
+</html>
