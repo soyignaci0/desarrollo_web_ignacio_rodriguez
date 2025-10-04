@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Aviso publicado</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/anuncio_exito.css') }}">
+</head>
+  <h2>Hemos recibido la información de adopción, muchas gracias y suerte!</h2>
+  <p>Tu aviso fue registrado con ID {{ anuncio_id }}</p>
+  <a href="{{ url_for('index') }}">
+  <button>Volver a la portada</button>
+</a>
+</body>
+</html>

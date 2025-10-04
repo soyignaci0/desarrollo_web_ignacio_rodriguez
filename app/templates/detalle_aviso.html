@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Detalle Aviso de Adopción</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/detalle.css') }}">
+</head>
+<body>
+  <main>
+    <div class="detalle">
+      <h2>Aviso de Adopción</h2>
+      <p><b>Fecha Publicación:</b> {{ aviso.fecha_ingreso.strftime("%d-%m-%Y") }}</p>
+      <p><b>Fecha Entrega:</b> {{ aviso.fecha_entrega.strftime("%d-%m-%Y") }}</p>
+      <p><b>Comuna:</b> {{ aviso.comuna.nombre }}</p>
+      <p><b>Sector:</b> {{ aviso.sector }}</p>
+      <p><b>Cantidad:</b> {{ aviso.cantidad }}</p>
+      <p><b>Tipo:</b> {{ aviso.tipo }}</p>
+      <p><b>Edad:</b> {{ aviso.edad }} {{ 'años' if aviso.unidad_medida == 'a' else 'meses' }}</p>
+      <p><b>Nombre:</b> {{ aviso.nombre }}</p>
+      <p><b>Contacto:</b>
+        {% if aviso.contactos %}
+          {% for c in aviso.contactos %}
+            {{ c.nombre }}: {{ c.identificador }}<br>
+          {% endfor %}
+        {% else %}
+          <em>Sin contacto</em>
+        {% endif %}
+      </p>
+      <p><b>Total Fotos:</b> {{ aviso.fotos|length }}</p>
+
+      <div class="fotos">
+        {% for foto in aviso.fotos %}
+          <img src="{{ url_for('static', filename=foto.ruta_archivo) }}"
+               width="320" height="240"
+               alt="Foto {{ loop.index }} de aviso {{ aviso.id }}"
+               onclick="ampliarFoto(this.src)">
+        {% endfor %}
+      </div>
+
+      <br>
+      <button onclick="window.location.href='{{ url_for('listado') }}'">Volver al listado</button>
+      <button onclick="window.location.href='{{ url_for('index') }}'">Volver a portada</button>
+    </div>
+  </main>
+
+  <script>
+    function ampliarFoto(src) {
+      const modal = document.createElement("div");
+      modal.classList.add("modal");
+      modal.innerHTML = `
+        <div class="modal-content">
+          <img src="${src}" width="800" height="600" alt="Foto ampliada">
+          <br>
+          <button onclick="this.closest('.modal').remove()">Cerrar</button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f9f9f9;
+    color: #333;
+    margin: 0;
+    padding: 0 20px;
+}
+
+/* Títulos */
+h1 {
+    text-align: center;
+    color: #2a7d8c;
+    margin-top: 20px;
+}
+
+h2 {
+    color: #444;
+    margin-top: 30px;
+}
+
+/* Texto introductorio */
+p {
+    max-width: 600px;
+    margin: 0 auto 20px auto;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* Menú */
+nav.menu {
+    background-color: #e3f2f5;
+    padding: 10px;
+    border-radius: 6px;
+    max-width: 500px;
+    margin: 0 auto 20px auto;
+}
+
+nav.menu ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: space-around;
+}
+
+nav.menu li {
+    margin: 0;
+}
+
+nav.menu a {
+    text-decoration: none;
+    color: #2a7d8c;
+    font-weight: bold;
+    transition: color 0.2s;
+}
+
+nav.menu a:hover {
+    color: #1c555e;
+}
+
+/* Tabla */
+table.listado {
+    border-collapse: collapse;
+    width: 90%;
+    margin: 0 auto 40px auto;
+    background-color: #fff;
+    box-shadow: 0 0 6px rgba(0,0,0,0.1);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+table.listado th,
+table.listado td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+}
+
+table.listado th {
+    background-color: #2a7d8c;
+    color: #fff;
+}
+
+table.listado tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+/* Imágenes */
+table.listado img {
+    width: 250px;       /* ancho fijo */
+    height: 250px;      /* alto fijo */
+    object-fit: cover;  /* recorta la imagen para llenar el espacio */
+    border-radius: 6px;
+}
+
+/* Ajustes responsivos */
+@media (max-width: 600px) {
+    nav.menu ul {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+
+    table.listado {
+        width: 100%;
+        font-size: 14px;
+    }
+}

@@ -1,0 +1,104 @@
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f9f9f9;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+}
+
+.detalle {
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.15);
+}
+
+.detalle h2 {
+    color: #2a7d8c;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.detalle p {
+    margin: 8px 0;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.detalle .fotos {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.detalle .fotos img {
+    cursor: pointer;
+    border-radius: 4px;
+    transition: transform 0.2s;
+    box-shadow: 0 0 4px rgba(0,0,0,0.2);
+}
+
+.detalle .fotos img:hover {
+    transform: scale(1.05);
+}
+
+.detalle button {
+    margin: 10px;
+    padding: 8px 14px;
+    background-color: #2a7d8c;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.detalle button:hover {
+    background-color: #256872;
+}
+
+/* Modal para foto ampliada */
+.modal {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.7);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background:#fff;
+    padding:15px;
+    border-radius:6px;
+    text-align:center;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+
+.modal-content img {
+    max-width: 800px;
+    max-height: 600px;
+    width: auto;
+    height: auto;
+    border-radius: 4px;
+}
+
+.modal-content button {
+    margin-top: 10px;
+    padding: 6px 12px;
+    background-color: #2a7d8c;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+}
+
+.modal-content button:hover {
+    background-color: #256872;
+}

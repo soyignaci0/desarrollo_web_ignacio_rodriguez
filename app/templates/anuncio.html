@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Formulario de Adopción</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/anuncio.css') }}">
+</head>
+<body>
+  {# templates/anuncio.html #}
+  <h1>Formulario de Adopción</h1>
+
+  <form
+    id="adopcion-form"
+    action="{{ url_for('post_anuncio') }}"
+    method="post"
+    enctype="multipart/form-data"
+  >
+
+    <!-- Sección 1: Información lugar de entrega -->
+    <fieldset>
+      <legend>Información Lugar de Entrega</legend>
+
+      <label for="region">Región*</label>
+      <select
+        id="region"
+        name="region"
+        required
+        data-selected="{{ datos.get('region','') }}"
+      >
+        <option value="">Seleccione región</option>
+      </select>
+      {% if errores.region %}
+        <p class="error">{{ errores.region }}</p>
+      {% endif %}
+
+      <label for="comuna">Comuna*</label>
+      <select
+        id="comuna"
+        name="comuna"
+        disabled
+        required
+        data-selected="{{ datos.get('comuna','') }}"
+      >
+        <option value="">Seleccione comuna</option>
+      </select>
+      {% if errores.comuna %}
+        <p class="error">{{ errores.comuna }}</p>
+      {% endif %}
+
+      <label for="sector">Sector (opcional)</label>
+      <input
+        type="text"
+        id="sector"
+        name="sector"
+        maxlength="100"
+        value="{{ datos.get('sector','') }}"
+      >
+      {% if errores.sector %}
+        <p class="error">{{ errores.sector }}</p>
+      {% endif %}
+
+    </fieldset>
+
+    <!-- Sección 2: Contacto -->
+    <fieldset>
+      <legend>Contacto (1–5 métodos)</legend>
+      <label for="nombre">Nombre publicante*</label>
+      <input
+        type="text"
+        id="nombre"
+        name="nombre"
+        required
+        value="{{ datos.get('nombre','') }}"
+      >
+      {% if errores.publicante %}<p class="error">{{ errores.publicante }}</p>{% endif %}
+
+      <label for="email">Email*</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        required
+        value="{{ datos.get('email','') }}"
+      >
+      {% if errores.email %}<p class="error">{{ errores.email }}</p>{% endif %}
+
+      <label for="telefono">Teléfono</label>
+      <input
+        type="tel"
+        id="telefono"
+        name="telefono"
+        pattern="^\+[0-9]{3}\.[0-9]{8}$"
+        placeholder="+569.12345678"
+        value="{{ datos.get('telefono','') }}"
+      >
+      {% if errores.telefono %}<p class="error">{{ errores.telefono }}</p>{% endif %}
+
+      <div id="contactos-container">
+        {# extraemos listas previas o dejamos 1 si está vacío #}
+        {% set medios_prev = datos.getlist('contactos_medios[]') %}
+        {% set datos_prev  = datos.getlist('contactos_datos[]') %}
+        {% set n = (medios_prev|length if medios_prev|length>0 else 1) %}
+
+        {% for i in range(n) %}
+          <div class="contacto-block">
+            <label for="contacto-{{ i }}">Contactar por</label>
+            <select
+              id="contacto-{{ i }}"
+              name="contactos_medios[]"
+              class="contacto-select"
+            >
+              <option value="">--Selecciona--</option>
+              {% for medio in ['whatsapp','telegram','X','instagram','tiktok','otra'] %}
+                <option
+                  value="{{ medio }}"
+                  {% if medios_prev[i] == medio %}selected{% endif %}
+                >{{ medio|capitalize }}</option>
+              {% endfor %}
+            </select>
+            {% if errores['medio_' ~ i] %}
+              <p class="error">{{ errores['medio_' ~ i] }}</p>
+            {% endif %}
+
+            <input
+              type="text"
+              name="contactos_datos[]"
+              class="contacto-input"
+              id="dato-contacto-{{ i }}"
+              placeholder="ID o URL"
+              minlength="4"
+              maxlength="50"
+              style="display: inline-block;"
+              value="{{ datos_prev[i] }}"
+            />
+            {% if errores['dato_' ~ i] %}
+              <p class="error">{{ errores['dato_' ~ i] }}</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if errores.contactos %}
+        <p class="error">{{ errores.contactos }}</p>
+      {% endif %}
+      <button type="button" id="add-contacto">Agregar otro contacto</button>
+    </fieldset>
+
+
+    <!-- Sección 3: Información mascota en adopción -->
+    <fieldset>
+      <legend>Información Mascota(s) en Adopción</legend>
+
+      <label>Tipo de mascota*</label><br>
+      <input
+        type="radio"
+        id="gato"
+        name="tipo_mascota"
+        value="gato"
+        required
+        {% if datos.get('tipo_mascota')=='gato' %}checked{% endif %}
+      >
+      <label for="gato" class="inline">Gato</label>
+
+      <input
+        type="radio"
+        id="perro"
+        name="tipo_mascota"
+        value="perro"
+        {% if datos.get('tipo_mascota')=='perro' %}checked{% endif %}
+      >
+      <label for="perro" class="inline">Perro</label>
+      {% if errores.tipo_mascota %}
+        <p class="error">{{ errores.tipo_mascota }}</p>
+      {% endif %}
+
+      <label for="cantidad">Cantidad de mascotas*</label>
+      <input
+        type="number"
+        id="cantidad"
+        name="cantidad"
+        min="1"
+        required
+        value="{{ datos.get('cantidad','') }}"
+      >
+      {% if errores.cantidad %}
+        <p class="error">{{ errores.cantidad }}</p>
+      {% endif %}
+
+      <label for="edad">Edad*</label>
+      <input
+        type="number"
+        id="edad"
+        name="edad"
+        min="1"
+        required
+        value="{{ datos.get('edad','') }}"
+      >
+      {% if errores.edad %}
+        <p class="error">{{ errores.edad }}</p>
+      {% endif %}
+
+      <label for="unidad">Unidad de medida de la edad*</label>
+      <select
+        id="unidad"
+        name="unidad"
+        required
+      >
+        <option value="">--Selecciona una opción--</option>
+        <option
+          value="m"
+          {% if datos.get('unidad')=='m' %}selected{% endif %}
+        >Meses</option>
+        <option
+          value="a"
+          {% if datos.get('unidad')=='a' %}selected{% endif %}
+        >Años</option>
+      </select>
+      {% if errores.unidad %}
+        <p class="error">{{ errores.unidad }}</p>
+      {% endif %}
+
+      <label for="fecha-entrega">Fecha disponible para entrega*</label>
+      <input
+        type="datetime-local"
+        id="fecha-entrega"
+        name="fecha_entrega"
+        required
+        value="{{ datos.get('fecha_entrega','') }}"
+      >
+      {% if errores.fecha_entrega %}
+        <p class="error">{{ errores.fecha_entrega }}</p>
+      {% endif %}
+
+      <label for="descripcion">Descripción</label><br>
+      <textarea
+        id="descripcion"
+        name="descripcion"
+        cols="50"
+        rows="10"
+      >{{ datos.get('descripcion','') }}</textarea>
+      {% if errores.descripcion %}
+        <p class="error">{{ errores.descripcion }}</p>
+      {% endif %}
+
+      <!-- FOTOS -->
+      <label>Fotos de la mascota* <small>(máx. 5)</small></label>
+      <div id="fotos-container">
+        <input
+          type="file"
+          id="fotos-0"
+          name="fotos"
+          accept="image/*"
+          required
+        >
+      </div>
+      {% if errores.fotos %}
+        <p class="error">{{ errores.fotos }}</p>
+      {% endif %}
+      <button type="button" id="add-foto">Agregar otra foto</button>
+
+    </fieldset>
+
+    <!-- envío -->
+    <button type="submit" id="enviar">
+      Agregar este aviso de adopción
+    </button>
+  </form>
+
+  <script src="{{ url_for('static', filename='js/region_comuna.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/anuncio.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/validations.js') }}"></script>
+</body>
+</html>

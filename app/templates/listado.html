@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8"/>
+    <title>Listado de Avisos de Adopción</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/listado.css') }}">
+</head>
+
+<body>
+    <main>
+        <table class="listado">
+            <thead>
+                <tr>
+                    <th>Fecha Publicación</th>
+                    <th>Fecha Entrega</th>
+                    <th>Comuna</th>
+                    <th>Sector</th>
+                    <th>Cantidad</th>
+                    <th>Tipo</th>
+                    <th>Edad</th>
+                    <th>Nombre</th>
+                    <th>Contacto</th>
+                    <th>Total Fotos</th>
+                    <th style="display:none">ID Foto</th> 
+                </tr>
+            </thead>
+            <tbody>
+                {% for aviso in avisos %}
+                <tr onclick="window.location.href='{{ url_for('detalle_aviso', aviso_id=aviso.id) }}'">
+                    <td>{{ aviso.fecha_ingreso.strftime("%d-%m-%Y") }}</td>
+                    <td>{{ aviso.fecha_entrega.strftime("%d-%m-%Y") }}</td>
+                    <td>{{ aviso.comuna.nombre }}</td>
+                    <td>{{ aviso.sector }}</td>
+                    <td>{{ aviso.cantidad }}</td>
+                    <td>{{ aviso.tipo }}</td>
+                    <td>{{ aviso.edad }} {{ 'años' if aviso.unidad_medida == 'a' else 'meses' }}</td>
+                    <td>{{ aviso.nombre }}</td>
+                    <td>
+                        {% if aviso.contactos %}
+                            {{ aviso.contactos[0].nombre }}: {{ aviso.contactos[0].identificador }}
+                        {% else %}
+                            <em>Sin contacto</em>
+                        {% endif %}
+                    </td>
+                    <td>{{ aviso.fotos|length }}</td>
+                    <td style="display:none">
+                        {% if aviso.fotos %}
+                            {{ aviso.fotos[0].id }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="paginacion">
+            {% if page > 1 %}
+                <a href="{{ url_for('listado', page=page-1) }}">Anterior</a>
+            {% endif %}
+            Página {{ page }} de {{ total_pages }}
+            {% if page < total_pages %}
+                <a href="{{ url_for('listado', page=page+1) }}">Siguiente</a>
+            {% endif %}
+        </div>
+    </main>
+
+    <script src="../js/listado.js"></script>
+</body>
+</html>
