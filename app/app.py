@@ -1,10 +1,12 @@
-from flask import Flask, request, render_template, redirect, url_for, session, flash
+from flask import Flask, request, render_template, redirect, url_for, session, flash, Response
 from database import db
 from werkzeug.utils import secure_filename
 import hashlib
 import filetype
 from datetime import datetime, timedelta
+import json
 import os
+import traceback
 from database.db import create_adoption, SessionLocal
 from utils.validations import (
     validate_region, validate_commune, validate_sector,
@@ -170,6 +172,73 @@ def detalle_aviso(aviso_id):
 def estadisticas():
     return render_template("estadisticas.html")
 
+@app.route("/api/estadisticas/por_dia")
+def estadisticas_por_dia():
+    resultados = db.get_adoptions_grouped_by_day()
+    return Response(json.dumps(resultados), content_type="application/json")
+
+@app.route("/api/estadisticas/por_tipo")
+def estadisticas_por_tipo():
+    resultados = db.get_adoptions_grouped_by_type()
+    datos = {}
+    for r in resultados:
+        datos[r["tipo"]] = r["cantidad"]
+    return Response(json.dumps(datos), content_type="application/json")
+
+@app.route("/api/estadisticas/por_mes_tipo")
+def estadisticas_por_mes_tipo():
+    resultados = db.get_adoptions_grouped_by_month_and_type()
+    return Response(json.dumps(resultados), content_type="application/json")
+
+
+@app.route("/api/comentarios/<int:aviso_id>", methods=["GET"])
+def get_comentarios(aviso_id):
+    try:
+        comentarios = db.get_comments_by_aviso(aviso_id)
+        salida = []
+        for c in comentarios:
+            salida.append({
+                "id": c.id,
+                "nombre": c.nombre,
+                "texto": c.texto,
+                "fecha": c.fecha.strftime("%Y-%m-%d %H:%M")
+            })
+        return Response(json.dumps(salida), content_type="application/json")
+    except Exception:
+        traceback.print_exc()
+        err = {"ok": False, "mensaje": "Error al obtener comentarios"}
+        return Response(json.dumps(err), status=500, content_type="application/json")
+
+
+@app.route("/api/comentarios/<int:aviso_id>", methods=["POST"])
+def post_comentario(aviso_id):
+    try:
+        nombre = (request.form.get("nombre") or "").strip()
+        texto = (request.form.get("texto") or "").strip()
+
+        errores = {}
+
+        if len(nombre) < 3:
+            errores["nombre"] = "Nombre debe tener al menos 3 caracteres."
+        if len(nombre) > 80:
+            errores["nombre"] = "Nombre debe tener como máximo 80 caracteres."
+
+        if len(texto) < 5:
+            errores["texto"] = "Comentario debe tener al menos 5 caracteres."
+
+        if errores:
+            payload = {"ok": False, "errores": errores}
+            return Response(json.dumps(payload), status=400, content_type="application/json")
+
+        nuevo_id = db.insert_comment(aviso_id, nombre, texto)
+
+        payload = {"ok": True, "id": nuevo_id}
+        return Response(json.dumps(payload), content_type="application/json")
+
+    except Exception:
+        traceback.print_exc()
+        err = {"ok": False, "mensaje": "Error al guardar comentario"}
+        return Response(json.dumps(err), status=500, content_type="application/json")
 
 
 if __name__ == "__main__":

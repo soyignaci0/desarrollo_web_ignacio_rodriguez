@@ -1,4 +1,4 @@
-console.log("validaciones.js cargado ✅");
+console.log("validaciones.js cargado");
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("adopcion-form");

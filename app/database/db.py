@@ -5,6 +5,7 @@ from sqlalchemy import (
     create_engine,
     desc,
     Column,
+    func,
     Integer,
     BigInteger,
     String,
@@ -16,6 +17,7 @@ from sqlalchemy import (
 
 from sqlalchemy.orm import sessionmaker, declarative_base, relationship, joinedload
 from datetime import datetime   
+from collections import defaultdict
 
 
 
@@ -78,6 +80,17 @@ class ContactarPor(Base):
     nombre = Column(Enum('whatsapp', 'telegram', 'X', 'instagram', 'tiktok', 'otra'), nullable=False)
     identificador = Column(String(150), nullable=False)
     aviso_id = Column(Integer, ForeignKey('aviso_adopcion.id'), nullable=False)
+
+class Comentario(Base):
+    __tablename__ = "comentario"
+    id = Column(Integer, primary_key=True)
+    nombre = Column(String(80), nullable=False)
+    texto = Column(String(300), nullable=False)
+    fecha = Column(DateTime, nullable=False)
+    aviso_id = Column(Integer, ForeignKey('aviso_adopcion.id'), nullable=False)
+
+    aviso = relationship('AvisoAdopcion', backref='comentarios')
+
 
 
 
@@ -186,5 +199,96 @@ def get_adoption_by_id(aviso_id):
             .first()
         )
         return aviso
+    finally:
+        session.close()
+
+
+def get_comments_by_aviso(aviso_id):
+    session = SessionLocal()
+    try:
+        comentarios = (
+            session.query(Comentario)
+            .filter(Comentario.aviso_id == aviso_id)
+            .order_by(desc(Comentario.fecha))
+            .all()
+        )
+        return comentarios
+    finally:
+        session.close()
+
+def insert_comment(aviso_id, nombre, texto):
+    session = SessionLocal()
+    try:
+        nuevo = Comentario(
+            nombre = nombre,
+            texto = texto,
+            fecha = datetime.now(),
+            aviso_id = aviso_id
+        )
+        session.add(nuevo)
+        session.commit()
+        return nuevo.id
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+
+
+def get_adoptions_grouped_by_day():
+    session = SessionLocal()
+    try:
+        resultados = (
+            session.query(
+                func.date(AvisoAdopcion.fecha_ingreso).label("fecha"),
+                func.count().label("cantidad")
+            )
+            .group_by(func.date(AvisoAdopcion.fecha_ingreso))
+            .order_by(func.date(AvisoAdopcion.fecha_ingreso))
+            .all()
+        )
+        return [{"fecha": r.fecha.strftime("%Y-%m-%d"), "cantidad": r.cantidad} for r in resultados]
+    finally:
+        session.close()
+
+
+def get_adoptions_grouped_by_type():
+    session = SessionLocal()
+    try:
+        resultados = (
+            session.query(
+                AvisoAdopcion.tipo,
+                func.count().label("cantidad")
+            )
+            .group_by(AvisoAdopcion.tipo)
+            .all()
+        )
+        return [{"tipo": r.tipo, "cantidad": r.cantidad} for r in resultados]
+    finally:
+        session.close()
+
+
+def get_adoptions_grouped_by_month_and_type():
+    session = SessionLocal()
+    try:
+        resultados = (
+            session.query(
+                func.date_format(AvisoAdopcion.fecha_ingreso, "%Y-%m").label("mes"),
+                AvisoAdopcion.tipo,
+                func.count().label("cantidad")
+            )
+            .group_by("mes", AvisoAdopcion.tipo)
+            .order_by("mes")
+            .all()
+        )
+
+        agrupado = defaultdict(lambda: {"gatos": 0, "perros": 0})
+        for r in resultados:
+            if r.tipo == "gato":
+                agrupado[r.mes]["gatos"] = r.cantidad
+            elif r.tipo == "perro":
+                agrupado[r.mes]["perros"] = r.cantidad
+
+        return [{"mes": m, "gatos": v["gatos"], "perros": v["perros"]} for m, v in sorted(agrupado.items())]
     finally:
         session.close()
