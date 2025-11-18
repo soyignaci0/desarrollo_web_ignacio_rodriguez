@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8">
+    <title>Avisos de Adopción</title>
+    <link th:href="@{/css/listado.css}" rel="stylesheet">
+    <link th:href="@{/css/avisos.css}" rel="stylesheet">
+  </head>
+  <body>
+    <h1>Avisos de Adopción</h1>
+    <table id="avisos-table" class="listado">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Fecha publicación</th>
+          <th>Sector</th>
+          <th>Cantidad</th>
+          <th>Tipo</th>
+          <th>Edad</th>
+          <th>Comuna</th>
+          <th>Nota</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody id="avisos-body"></tbody>
+    </table>
+
+    <script th:src="@{/js/avisos.js}"></script>
+  </body>
+  </html>
